@@ -1,17 +1,19 @@
 // ─── Health Check Endpoint ────────────────────────────────────
 //
-// GET /api/health
+// GET /api/health?token=<HEALTH_CHECK_TOKEN>
 //
 // Used by UptimeRobot / Better Uptime / Vercel checks.
 // Returns 200 when all critical services are reachable, 503 otherwise.
 // Keep latency low — uptime monitors call this every 60 s.
 //
-// SECURITY: Only a minimal status is exposed publicly.
-// Internal details (latency, error messages, version) are never
-// included in the response to prevent infrastructure fingerprinting.
+// SECURITY: A secret token is required to access this endpoint.
+// Without it the endpoint returns 404 to avoid confirming its existence
+// and to prevent infrastructure fingerprinting by anonymous scanners.
+// Set HEALTH_CHECK_TOKEN in Vercel environment variables and update
+// your uptime monitor URL to: /api/health?token=<your-token>
 //
 
-import { NextResponse } from 'next/server'
+import { NextResponse, NextRequest } from 'next/server'
 import { createServerClient } from '@/lib/supabase/server'
 
 interface ServiceCheck {
@@ -50,7 +52,19 @@ async function checkSanity(): Promise<ServiceCheck> {
   }
 }
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  // ── Token gate ────────────────────────────────────────────────
+  // Return 404 (not 403) so the endpoint doesn't confirm its own existence
+  // to anonymous scanners. Set HEALTH_CHECK_TOKEN in Vercel env vars and
+  // append ?token=<value> to your uptime monitor's check URL.
+  const healthToken = process.env.HEALTH_CHECK_TOKEN
+  if (healthToken) {
+    const provided = request.nextUrl.searchParams.get('token')
+    if (provided !== healthToken) {
+      return new Response(null, { status: 404 })
+    }
+  }
+
   const [database, sanity] = await Promise.all([
     checkDatabase(),
     checkSanity(),

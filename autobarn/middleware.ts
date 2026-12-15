@@ -33,7 +33,15 @@ export async function middleware(request: NextRequest) {
   // If it doesn't match our site, reject it before the route runs.
   if (pathname.startsWith('/api/')) {
     const origin  = request.headers.get('origin')
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
+
+    // Build the canonical site URL. NEXT_PUBLIC_SITE_URL is the explicit
+    // override; VERCEL_URL is the auto-set deployment URL on Vercel preview
+    // builds (no https:// prefix on VERCEL_URL). Fallback to localhost.
+    const siteUrl =
+      process.env.NEXT_PUBLIC_SITE_URL ??
+      (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null) ??
+      'http://localhost:3000'
+
     const isLocal = origin?.startsWith('http://localhost') || origin?.startsWith('http://127.0.0.1')
 
     if (origin && !origin.startsWith(siteUrl) && !isLocal) {
