@@ -23,9 +23,8 @@ const NAV = [
 ]
 
 const SOCIAL = [
-  { href: 'https://www.instagram.com/autobarnke', label: 'Instagram', icon: 'IG' },
+  { href: 'https://www.instagram.com/autobarn_carske/', label: 'Instagram', icon: 'IG' },
   { href: 'https://www.facebook.com/autobarnlimited/', label: 'Facebook', icon: 'FB' },
-  { href: 'https://twitter.com/autobarnke',       label: 'Twitter/X', icon: 'X' },
   { href: 'https://wa.me/254712420000',           label: 'WhatsApp',  icon: 'WA' },
 ]
 
