@@ -78,16 +78,31 @@ function slugify(str) {
 }
 
 /** Follow redirects and fetch a URL as a Buffer. */
-async function download(url, maxRedirects = 5) {
+const sleep = ms => new Promise(r => setTimeout(r, ms))
+
+/** Retry on throttling (429) and server errors, with growing pauses. */
+async function download(url, tries = 5) {
+  for (let i = 0; ; i++) {
+    try {
+      return await downloadOnce(url)
+    } catch (err) {
+      const retryable = /HTTP (429|5\d\d)/.test(err.message) || err.code === 'ECONNRESET'
+      if (!retryable || i >= tries - 1) throw err
+      await sleep(2000 * (i + 1))
+    }
+  }
+}
+
+async function downloadOnce(url, maxRedirects = 5) {
   return new Promise((resolve, reject) => {
     const protocol = url.startsWith('https') ? https : http
-    protocol.get(url, { headers: { 'User-Agent': 'AutoBarn-Seed/1.0' } }, (res) => {
+    protocol.get(url, { headers: { 'User-Agent': 'AutoBarnSeed/1.0 (https://autobarn-preview.vercel.app; dealership website setup script)' } }, (res) => {
       if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && maxRedirects > 0) {
         const next = res.headers.location.startsWith('http')
           ? res.headers.location
           : new URL(res.headers.location, url).href
         res.resume()
-        download(next, maxRedirects - 1).then(resolve).catch(reject)
+        downloadOnce(next, maxRedirects - 1).then(resolve).catch(reject)
         return
       }
       if (res.statusCode !== 200) {
@@ -105,14 +120,15 @@ async function download(url, maxRedirects = 5) {
 
 /** Fetch the best thumbnail from Wikipedia for a search title. */
 async function wikiImageUrl(pageTitle) {
-  const url = `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(pageTitle)}&prop=pageimages&format=json&pithumbsize=1200&redirects=1`
+  const url = `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(pageTitle)}&prop=pageimages&format=json&pithumbsize=960&redirects=1`
   try {
     const buf = await download(url)
     const json = JSON.parse(buf.toString())
     const pages = json?.query?.pages ?? {}
     const page = Object.values(pages)[0]
     return page?.thumbnail?.source ?? null
-  } catch {
+  } catch (err) {
+    console.warn(`    ⚠️  Wikipedia lookup failed for "${pageTitle}": ${err.message}`)
     return null
   }
 }
@@ -130,7 +146,7 @@ async function wikiSearchTitles(query) {
 
 /** Search Wikimedia Commons for a JPEG photo. */
 async function commonsImageUrl(query) {
-  const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(query)}&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url|mime&iiurlwidth=1200&format=json`
+  const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(query)}&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url|mime&iiurlwidth=960&format=json`
   try {
     const json = JSON.parse((await download(url)).toString())
     const pages = Object.values(json?.query?.pages ?? {})
@@ -410,6 +426,15 @@ const VEHICLES = [
 
 // ─── Main ─────────────────────────────────────────────────────
 
+// Optional: node scripts/seed-vehicles.mjs --reimage=all
+//           node scripts/seed-vehicles.mjs --reimage=succeed,passo
+// Re-fetches and replaces the photo for matching cars.
+const reimageArg = process.argv.find(a => a.startsWith('--reimage='))?.split('=')[1] ?? ''
+const reimageList = reimageArg.toLowerCase().split(',').map(s => s.trim()).filter(Boolean)
+const wantsReimage = v =>
+  reimageList.includes('all') ||
+  reimageList.some(t => `${v.make} ${v.model}`.toLowerCase().includes(t))
+
 async function main() {
   // Fetch existing slugs so we don't duplicate
   console.log('Checking for existing vehicles in Sanity…')
@@ -429,7 +454,7 @@ async function main() {
 
     const found = existingBySlug.get(slug)
     if (found) {
-      if (found.hasImage) {
+      if (found.hasImage && !wantsReimage(v)) {
         console.log(`⏭  Skipping (already exists): ${v.make} ${v.model} ${v.year}`)
         skipped++
         continue
@@ -444,6 +469,7 @@ async function main() {
         console.log('')
         stillMissing.push(`${v.make} ${v.model}`)
       }
+      await sleep(1500)
       continue
     }
 
@@ -483,7 +509,7 @@ async function main() {
     }
 
     // Brief pause to avoid rate limiting
-    await new Promise(r => setTimeout(r, 300))
+    await sleep(1500)
   }
 
   console.log(`\n${'─'.repeat(50)}`)

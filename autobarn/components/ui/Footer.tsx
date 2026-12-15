@@ -24,9 +24,9 @@ const NAV = [
 
 const SOCIAL = [
   { href: 'https://www.instagram.com/autobarnke', label: 'Instagram', icon: 'IG' },
-  { href: 'https://www.facebook.com/autobarnke',  label: 'Facebook',  icon: 'FB' },
+  { href: 'https://www.facebook.com/autobarnlimited/', label: 'Facebook', icon: 'FB' },
   { href: 'https://twitter.com/autobarnke',       label: 'Twitter/X', icon: 'X' },
-  { href: 'https://wa.me/254700000000',           label: 'WhatsApp',  icon: 'WA' },
+  { href: 'https://wa.me/254712420000',           label: 'WhatsApp',  icon: 'WA' },
 ]
 
 export function Footer() {
@@ -39,12 +39,20 @@ export function Footer() {
         <div className="page-wrap py-10 grid grid-cols-1 md:grid-cols-3 gap-8">
           <div>
             <p className="mono-label text-grey-400 mb-1">Call us</p>
-            <a
-              href="tel:+254700000000"
-              className="font-display text-2xl font-bold uppercase tracking-tight hover:text-red transition-colors"
-            >
-              +254 700 000 000
-            </a>
+            <div className="flex flex-col">
+              <a
+                href="tel:+254712420000"
+                className="font-display text-2xl font-bold uppercase tracking-tight hover:text-red transition-colors"
+              >
+                0712 420 000
+              </a>
+              <a
+                href="tel:+254788420000"
+                className="font-display text-2xl font-bold uppercase tracking-tight hover:text-red transition-colors"
+              >
+                0788 420 000
+              </a>
+            </div>
           </div>
           <div>
             <p className="mono-label text-grey-400 mb-1">Email</p>

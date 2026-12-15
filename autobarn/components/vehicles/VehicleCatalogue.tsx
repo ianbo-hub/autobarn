@@ -17,7 +17,10 @@ const PRICE_MIN = 500_000
 const PRICE_MAX = 10_000_000
 const PRICE_STEP = 100_000
 
-const EMPTY_FILTERS: VehicleFilters = {
+type CatalogueFilters = VehicleFilters & { make?: string }
+
+const EMPTY_FILTERS: CatalogueFilters = {
+  make:         undefined,
   minPrice:     undefined,
   maxPrice:     undefined,
   year:         undefined,
@@ -109,13 +112,31 @@ function PriceRangeSlider({
 // ─── FILTER PANEL ─────────────────────────────────────────────
 function FilterPanel({
   filters,
+  makes,
   onChange,
 }: {
-  filters: VehicleFilters
-  onChange: (f: Partial<VehicleFilters>) => void
+  filters: CatalogueFilters
+  makes: { name: string; count: number }[]
+  onChange: (f: Partial<CatalogueFilters>) => void
 }) {
   return (
     <aside aria-label="Vehicle filters" className="border border-rule p-6 flex flex-col gap-6 h-fit lg:sticky lg:top-24">
+      {/* Make */}
+      <div>
+        <p className="label mb-3">Make</p>
+        <select
+          className="input text-sm py-2"
+          value={filters.make ?? ''}
+          onChange={e => onChange({ make: e.target.value || undefined })}
+          aria-label="Filter by make"
+        >
+          <option value="">All makes</option>
+          {makes.map(m => (
+            <option key={m.name} value={m.name}>{m.name} ({m.count})</option>
+          ))}
+        </select>
+      </div>
+
       {/* Price slider */}
       <div>
         <p className="label mb-3">Price range (KES)</p>
@@ -278,16 +299,17 @@ function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
           {formatPrice(vehicle.price)}
         </p>
 
-        <div className="flex gap-2 mt-4">
+        {/* auto-fit: two buttons side by side when there's room, stacked when the card is narrow */}
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(120px,1fr))] gap-2 mt-4">
           <Link
             href={`/vehicles/${vehicle.slug}`}
-            className="btn btn-primary flex-1 text-center py-2.5"
+            className="btn btn-primary min-w-0 w-full justify-center text-center px-3 py-2.5 text-sm whitespace-nowrap"
           >
             View details
           </Link>
           <Link
             href={`/contact?vehicle=${encodeURIComponent(`${vehicle.year} ${vehicle.make} ${vehicle.model}`)}`}
-            className="btn btn-secondary flex-1 text-center py-2.5"
+            className="btn btn-secondary min-w-0 w-full justify-center text-center px-3 py-2.5 text-sm whitespace-nowrap"
           >
             Enquire
           </Link>
@@ -299,14 +321,23 @@ function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
 
 // ─── MAIN CATALOGUE ───────────────────────────────────────────
 export function VehicleCatalogue({ initialVehicles }: { initialVehicles: Vehicle[] }) {
-  const [filters, setFilters] = useState<VehicleFilters>({})
+  const [filters, setFilters] = useState<CatalogueFilters>({})
   const [, startTransition] = useTransition()
 
-  const updateFilter = (partial: Partial<VehicleFilters>) => {
+  const updateFilter = (partial: Partial<CatalogueFilters>) => {
     startTransition(() => setFilters(prev => ({ ...prev, ...partial })))
   }
 
+  // Makes present in stock, with how many cars each has
+  const makeCounts = new Map<string, number>()
+  for (const v of initialVehicles) {
+    if (v.make) makeCounts.set(v.make, (makeCounts.get(v.make) ?? 0) + 1)
+  }
+  const makes = Array.from(makeCounts, ([name, count]) => ({ name, count }))
+    .sort((a, b) => a.name.localeCompare(b.name))
+
   const filtered = initialVehicles.filter(v => {
+    if (filters.make       && v.make !== filters.make)                 return false
     if (filters.minPrice   && v.price < filters.minPrice)              return false
     if (filters.maxPrice   && v.price > filters.maxPrice)              return false
     if (filters.year       && v.year !== filters.year)                 return false
@@ -319,7 +350,7 @@ export function VehicleCatalogue({ initialVehicles }: { initialVehicles: Vehicle
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-8 items-start">
-      <FilterPanel filters={filters} onChange={updateFilter} />
+      <FilterPanel filters={filters} makes={makes} onChange={updateFilter} />
 
       <div>
         <p className="mono-label text-grey-400 mb-6">

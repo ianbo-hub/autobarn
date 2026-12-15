@@ -45,10 +45,15 @@ export default function ContactPage() {
       {/* Contact info strip */}
       <section className="border-b border-rule">
         <div className="page-wrap py-8 grid grid-cols-1 sm:grid-cols-3 gap-6">
-          <a href="tel:+254700000000" className="group flex flex-col gap-1 hover:text-red transition-colors">
+          <div className="flex flex-col gap-1">
             <p className="mono-label text-grey-400">Call us</p>
-            <p className="font-display text-xl font-bold uppercase group-hover:text-red">+254 700 000 000</p>
-          </a>
+            <a href="tel:+254712420000" className="font-display text-xl font-bold uppercase hover:text-red transition-colors">
+              0712 420 000
+            </a>
+            <a href="tel:+254788420000" className="font-display text-xl font-bold uppercase hover:text-red transition-colors">
+              0788 420 000
+            </a>
+          </div>
           <a href="mailto:hello@autobarn.co.ke" className="group flex flex-col gap-1 hover:text-red transition-colors">
             <p className="mono-label text-grey-400">Email</p>
             <p className="font-display text-xl font-bold uppercase group-hover:text-red">hello@autobarn.co.ke</p>
@@ -56,6 +61,14 @@ export default function ContactPage() {
           <div className="flex flex-col gap-1">
             <p className="mono-label text-grey-400">Location</p>
             <p className="font-display text-xl font-bold uppercase">Westlands, Nairobi</p>
+            <a
+              href="https://www.facebook.com/autobarnlimited/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mono-label text-grey-600 hover:text-red transition-colors mt-1"
+            >
+              Find us on Facebook →
+            </a>
           </div>
         </div>
       </section>
