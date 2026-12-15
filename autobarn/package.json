@@ -14,7 +14,7 @@
   "dependencies": {
     "@algolia/autocomplete-js": "^1.17.4",
     "@hookform/resolvers": "^3.9.0",
-    "@sanity/client": "^8.18.0",
+    "@sanity/client": "^6.29.1",
     "@sanity/image-url": "^1.0.2",
     "@supabase/ssr": "^0.5.1",
     "@supabase/supabase-js": "^2.45.0",
