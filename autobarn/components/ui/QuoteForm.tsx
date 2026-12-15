@@ -10,13 +10,32 @@ export function QuoteForm() {
     e.preventDefault()
     setStatus('sending')
 
-    const data = Object.fromEntries(new FormData(e.currentTarget))
+    const raw = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>
+
+    // enquirySchema expects firstName + lastName split from the single name field
+    const nameParts = (raw.name ?? '').trim().split(/\s+/)
+    const firstName = nameParts[0] ?? 'Unknown'
+    const lastName  = nameParts.slice(1).join(' ') || '—'
+
+    // Build message that includes vehicle interest
+    const vehicleNote = raw.vehicle ? `Vehicle of interest: ${raw.vehicle}\n\n` : ''
+    const message     = `${vehicleNote}${raw.message || '(No additional details provided.)'}`
+
+    const payload = {
+      firstName,
+      lastName,
+      email:            raw.email ?? '',
+      phone:            raw.phone  || undefined,
+      subject:          `Quote request — ${raw.vehicle || 'general enquiry'}`,
+      message,
+      consentToProcess: true as const,
+    }
 
     try {
-      const res = await fetch('/api/contact', {
+      const res = await fetch('/api/enquiries', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...data, subject: `Quote request — ${data.vehicle || 'general'}` }),
+        body: JSON.stringify(payload),
       })
       if (!res.ok) throw new Error('Failed')
       setStatus('sent')

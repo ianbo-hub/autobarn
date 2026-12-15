@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { BookingForm } from '@/components/ui/BookingForm'
+import { PageHero } from '@/components/ui/PageHero'
 
 export const metadata: Metadata = {
   title: 'Contact Us',
@@ -32,14 +33,14 @@ const FAQ = [
 export default function ContactPage() {
   return (
     <>
-      {/* Hero */}
-      <section className="bg-ink text-cream section page-wrap">
-        <p className="eyebrow text-grey-600">Get in Touch</p>
-        <h1 className="text-cream">Let's talk cars.</h1>
-        <p className="text-grey-400 mt-6 max-w-lg">
-          We respond to all enquiries within 24 hours. Prefer to call? We're available Mon – Sat, 8 am – 6 pm.
-        </p>
-      </section>
+      {/* Hero — drop a photo at public/images/page-headers/contact.jpg to activate the bg */}
+      <PageHero
+        eyebrow="Get in Touch"
+        title="Let's talk cars."
+        subtitle="We respond to all enquiries within 24 hours. Prefer to call? We're available Mon – Sat, 8 am – 6 pm."
+        imageSrc="/images/page-headers/contact.jpg"
+        imageAlt="AutoBarn showroom"
+      />
 
       {/* Contact info strip */}
       <section className="border-b border-rule">

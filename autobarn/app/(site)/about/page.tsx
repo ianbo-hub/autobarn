@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { PageHero } from '@/components/ui/PageHero'
 
 export const metadata: Metadata = {
   title: 'About Us',
@@ -64,14 +65,14 @@ const OPEN_ROLES = [
 export default function AboutPage() {
   return (
     <>
-      {/* Hero */}
-      <section className="bg-ink text-cream section page-wrap">
-        <p className="eyebrow text-grey-600">Our Story</p>
-        <h1 className="text-cream max-w-3xl">Built on trust, driven by passion.</h1>
-        <p className="text-grey-400 mt-6 max-w-xl text-lg leading-relaxed">
-          Since 2010, AutoBarn has been Nairobi's benchmark for quality vehicles and professional car care.
-        </p>
-      </section>
+      {/* Hero — drop a photo at public/images/page-headers/about.jpg to activate the bg */}
+      <PageHero
+        eyebrow="Our Story"
+        title="Built on trust, driven by passion."
+        subtitle="Since 2010, AutoBarn has been Nairobi's benchmark for quality vehicles and professional car care."
+        imageSrc="/images/page-headers/about.jpg"
+        imageAlt="AutoBarn showroom"
+      />
 
       {/* Mission */}
       <section className="section page-wrap border-b border-rule">

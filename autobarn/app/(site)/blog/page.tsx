@@ -6,6 +6,7 @@ import { postListQuery } from '@/lib/sanity/queries'
 import { BlogCardSkeleton } from '@/components/ui/Skeleton'
 import { NoBlogState } from '@/components/ui/EmptyState'
 import { formatDate } from '@/lib/utils'
+import { PageHero } from '@/components/ui/PageHero'
 import type { BlogPost } from '@/types'
 import { Suspense } from 'react'
 
@@ -111,13 +112,14 @@ async function BlogGrid() {
 export default function BlogPage() {
   return (
     <>
-      <section className="bg-ink text-cream section page-wrap">
-        <p className="eyebrow text-grey-600">Editorial</p>
-        <h1 className="text-cream">The AutoBarn Journal</h1>
-        <p className="text-grey-400 mt-6 max-w-lg">
-          Buying guides, detailing tips, industry news and stories from the Kenyan automotive world.
-        </p>
-      </section>
+      {/* Hero — drop a photo at public/images/page-headers/blog.jpg to activate the bg */}
+      <PageHero
+        eyebrow="Editorial"
+        title="The AutoBarn Journal"
+        subtitle="Buying guides, detailing tips, industry news and stories from the Kenyan automotive world."
+        imageSrc="/images/page-headers/blog.jpg"
+        imageAlt="AutoBarn editorial"
+      />
 
       <section className="section page-wrap">
         <Suspense fallback={

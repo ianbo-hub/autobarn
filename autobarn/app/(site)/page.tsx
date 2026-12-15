@@ -60,34 +60,31 @@ function Hero() {
   )
 }
 
-// ─── PARTNERS BANNER ──────────────────────────────────────────
-const PARTNERS = [
-  { name: 'KCB Bank',               category: 'Financing'  },
-  { name: 'Equity Bank',            category: 'Financing'  },
-  { name: 'Standard Chartered',     category: 'Financing'  },
-  { name: 'Stanbic Bank',           category: 'Financing'  },
-  { name: 'Jubilee Insurance',      category: 'Insurance'  },
-  { name: 'APA Insurance',          category: 'Insurance'  },
+// ─── BRANDS BANNER ────────────────────────────────────────────
+const BRANDS = [
+  { name: 'Toyota'       },
+  { name: 'Honda'        },
+  { name: 'Mercedes-Benz'},
+  { name: 'Volkswagen'   },
+  { name: 'Lexus'        },
+  { name: 'Mazda'        },
 ]
 
-function PartnersBanner() {
+function BrandsBanner() {
   return (
     <div className="bg-ink text-cream border-y border-[#222] overflow-hidden">
       <div className="page-wrap py-6">
         <p className="mono-label text-grey-600 text-center mb-5 tracking-widest text-[10px]">
-          TRUSTED PARTNERS
+          BRANDS WE CARRY
         </p>
         <ul
           role="list"
           className="flex flex-wrap justify-center md:justify-between items-center gap-x-10 gap-y-4"
         >
-          {PARTNERS.map(({ name, category }) => (
-            <li key={name} className="flex flex-col items-center gap-1">
+          {BRANDS.map(({ name }) => (
+            <li key={name}>
               <span className="font-display font-bold text-sm uppercase tracking-tight text-cream/90">
                 {name}
-              </span>
-              <span className="mono-label text-[9px] text-grey-600 tracking-widest">
-                {category}
               </span>
             </li>
           ))}
@@ -186,7 +183,7 @@ export default function HomePage() {
   return (
     <>
       <Hero />
-      <PartnersBanner />
+      <BrandsBanner />
       <VehiclesSection />
       <QuoteSection />
       <ReviewsSection />

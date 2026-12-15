@@ -115,7 +115,7 @@ function FilterPanel({
   onChange: (f: Partial<VehicleFilters>) => void
 }) {
   return (
-    <aside aria-label="Vehicle filters" className="border border-rule p-6 flex flex-col gap-6 h-fit sticky top-24">
+    <aside aria-label="Vehicle filters" className="border border-rule p-6 flex flex-col gap-6 h-fit lg:sticky lg:top-24">
       {/* Price slider */}
       <div>
         <p className="label mb-3">Price range (KES)</p>
@@ -205,13 +205,20 @@ function FilterPanel({
               title={c}
               onClick={() => onChange({ colour: filters.colour?.toLowerCase() === c.toLowerCase() ? undefined : c.toLowerCase() })}
               className={cn(
-                'w-6 h-6 border-2 transition-all',
-                filters.colour?.toLowerCase() === c.toLowerCase() ? 'border-ink scale-110' : 'border-rule',
+                // Outer button provides a 44×44px touch target (min per WCAG 2.5.5)
+                'relative w-[44px] h-[44px] flex items-center justify-center transition-all',
               )}
-              style={{ background: c.toLowerCase() === 'silver' ? '#C0C0C0' : c.toLowerCase() }}
               aria-label={c}
               aria-pressed={filters.colour?.toLowerCase() === c.toLowerCase()}
-            />
+            >
+              <span
+                className={cn(
+                  'block w-6 h-6 border-2 transition-all',
+                  filters.colour?.toLowerCase() === c.toLowerCase() ? 'border-ink scale-110' : 'border-rule',
+                )}
+                style={{ background: c.toLowerCase() === 'silver' ? '#C0C0C0' : c.toLowerCase() }}
+              />
+            </button>
           ))}
         </div>
       </div>

@@ -153,13 +153,13 @@ export function Navbar() {
               </Link>
             </div>
 
-            {/* Hamburger */}
+            {/* Hamburger — min 44×44px touch target per WCAG 2.5.5 */}
             <button
               aria-label={open ? 'Close menu' : 'Open menu'}
               aria-expanded={open}
               aria-controls="mobile-menu"
               onClick={() => setOpen(v => !v)}
-              className="md:hidden flex flex-col gap-[5px] p-2 -mr-2"
+              className="md:hidden flex flex-col gap-[5px] p-3 -mr-3 min-w-[44px] min-h-[44px] items-center justify-center"
             >
               <span className={cn('block w-5 h-px bg-ink transition-transform duration-200', open && 'translate-y-[6px] rotate-45')} />
               <span className={cn('block w-5 h-px bg-ink transition-opacity duration-200', open && 'opacity-0')} />
@@ -208,7 +208,7 @@ export function Navbar() {
 
         <div className="page-wrap pb-10 flex flex-col gap-6">
           {/* Mobile socials */}
-          <div className="flex items-center gap-5">
+          <div className="flex items-center gap-2">
             {SOCIALS.map(({ label, href, icon }) => (
               <a
                 key={label}
@@ -216,7 +216,7 @@ export function Navbar() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={label}
-                className="text-grey-600 hover:text-ink transition-colors"
+                className="text-grey-600 hover:text-ink transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
               >
                 {icon}
               </a>

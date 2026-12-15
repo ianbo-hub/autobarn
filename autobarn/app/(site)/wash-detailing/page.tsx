@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { sanityFetch } from '@/lib/sanity/client'
 import { washServicesQuery } from '@/lib/sanity/queries'
+import { PageHero } from '@/components/ui/PageHero'
 import type { WashService } from '@/types'
 
 export const metadata: Metadata = {
@@ -60,14 +61,14 @@ export default async function WashDetailingPage() {
 
   return (
     <>
-      {/* Hero */}
-      <section className="bg-ink text-cream section page-wrap">
-        <p className="eyebrow text-grey-600">Services</p>
-        <h1 className="text-cream max-w-3xl">Car Wash &amp; Detailing</h1>
-        <p className="text-grey-400 mt-6 max-w-xl text-lg">
-          Professional-grade products. Meticulous attention. Every car treated like our own.
-        </p>
-      </section>
+      {/* Hero — drop a photo at public/images/page-headers/detailing.jpg to activate the bg */}
+      <PageHero
+        eyebrow="Services"
+        title="Car Wash & Detailing"
+        subtitle="Professional-grade products. Meticulous attention. Every car treated like our own."
+        imageSrc="/images/page-headers/detailing.jpg"
+        imageAlt="AutoBarn detailing bay"
+      />
 
       {/* About the wash */}
       <section className="section page-wrap border-b border-rule">
